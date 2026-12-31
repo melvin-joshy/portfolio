@@ -83,7 +83,7 @@ export function ProjectChrome({ children }: { children: React.ReactNode }) {
         </div>
       </nav>
 
-      {children}
+      <main>{children}</main>
 
       <footer
         className="mt-32 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-6 py-6 md:justify-between md:px-12"
