@@ -1,5 +1,7 @@
 export type Media = {
   src: string;
+  /** Describes the image for screen readers and crawlers. Falls back to caption, then label. */
+  alt?: string;
   caption?: string;
   aspect?: "wide" | "square" | "tall";
   label?: string;
@@ -30,6 +32,8 @@ type Common = {
   tag: string;
   year: string;
   description: string;
+  /** Search and share description, when `description` is too short to stand alone. */
+  metaDescription?: string;
   bg: string;
   accent: string;
   heroImage?: string;
@@ -135,6 +139,7 @@ export type ClientProject = Common & {
   overview?: string;
   problem: string;
   problemImage?: string;
+  problemImageAlt?: string;
   goals?: string[];
   approach: string;
   solutionBlocks?: SolutionBlock[];
@@ -205,7 +210,7 @@ export const projects: Project[] = [
         title: "Too much friction between thought and capture",
         body: "Every existing tool demanded the same thing: process the thought, then write it. Notes apps, journal apps, voice memos all made you do the work before anything went down.\n\nThoughts don't work that way. They arrive unformed, messy, usually mid-task.\n\nThe insight: capture should cost nothing. Organisation comes later.",
         media: [
-          { src: "/Clarity Too much friction.webp" },
+          { src: "/Clarity Too much friction.webp", alt: "A silhouetted person in profile behind voice recording controls and a live waveform." },
         ],
       },
       {
@@ -213,7 +218,7 @@ export const projects: Project[] = [
         title: "Reducing, not adding",
         body: "The hardest problem wasn't what to build. It was what to remove.\n\nEvery feature created friction: a category picker, a priority flag, a due date field. Each made sense alone. Together they turned a thought dump into a form.\n\nThe goal was calm, not productivity.\n\nNo urgency: nothing on screen should make you feel behind. No friction: the path from thought to captured stays as short as possible. No pressure: this isn't a task manager, so you never have to act on what you capture.",
         media: [
-          { src: "/Clarity Reducing, not adding.webp" },
+          { src: "/Clarity Reducing, not adding.webp", alt: "Early capture screens in dark and light themes, each reduced to one prompt and one record button." },
         ],
       },
       {
@@ -235,7 +240,7 @@ export const projects: Project[] = [
         title: "AI does the heavy lifting. You keep the final say.",
         body: "Early versions asked people to tag their own thoughts, typing @work or @personal before speaking. Logical, but it felt like homework.\n\nIf you categorise before you capture, you're processing before dumping, which defeats the point. So categorisation moved to AI: speak freely, and it figures out where the thought goes.\n\nFull AI control felt wrong too. These are your thoughts, so you see what the AI decided and why. That's \"AI UNDERSTOOD\": transparent AI, not invisible AI.",
         media: [
-          { src: "/Clarity AI does the heavy lifting.webp" },
+          { src: "/Clarity AI does the heavy lifting.webp", alt: "Two phones: thoughts organised by category, and an entry menu with mark done, defer, correct AI, and move category." },
         ],
       },
       {
@@ -243,7 +248,7 @@ export const projects: Project[] = [
         title: "One question: what do you need right now?",
         body: "Organise mode was always the plan: a categorised view of everything, browsable by theme, sortable by date.\n\nFocus mode wasn't. It emerged from using the app, because the organised view showed everything when sometimes you only need to know what deserves attention today.\n\nFocus mode answers that. Just the tasks pulled from your voice: no context, no clutter, one clean list.\n\nThe first version had a badge count and urgency flags. It instantly felt like a to-do app you were behind on. So those came out.",
         media: [
-          { src: "/Clarity what do you need right now_.webp" },
+          { src: "/Clarity what do you need right now_.webp", alt: "Focus mode on a phone: a short AI summary above a list of five tasks, with the one due today highlighted." },
         ],
       },
       {
@@ -251,7 +256,7 @@ export const projects: Project[] = [
         title: "Calm before you tap",
         body: "The radial waveform on the home screen isn't the recording visualiser; that's a separate bottom waveform that glows as you speak. The radial is abstract, a signal that this is calm and breathing, alive but unhurried, not a productivity tool.\n\nA small detail that sets the tone before you tap the microphone.",
         media: [
-          { src: "/Clarity Calm before you tap.webp" },
+          { src: "/Clarity Calm before you tap.webp", alt: "Two phones: the home screen with its radial waveform, and the listening screen while recording." },
         ],
       },
     ],
@@ -267,6 +272,8 @@ export const projects: Project[] = [
     tag: "Enterprise Operations Platform",
     year: "2024–2025",
     description: "Keeping crew transportation moving.",
+    metaDescription:
+      "How I designed booking, trip management, and live dispatch for CrewsLink, which coordinates ground transportation for airline crews.",
     bg: "linear-gradient(155deg, #1e3a2f 0%, #0f2018 55%, #060c09 100%)",
     accent: "#3a8f62",
     cover: "/crewslink/00_card_poster.webp",
@@ -572,6 +579,7 @@ export const projects: Project[] = [
     problem:
       "Each tool did its job; the problem was the gaps between them. A single guest message meant four context switches: read it in Wavelength, open Roller to find the booking, copy the details, switch back to reply.\n\nThe platform had to close those gaps, not compete with the tools.",
     problemImage: "/Marysfarm -problem.webp",
+    problemImageAlt: "Illustration of a person at a laptop juggling five separate app icons, including Roller, a spreadsheet, and messages.",
     goals: [
       "No context switching: every decision made without opening another tab.",
       "One source of truth: bookings, messages, experiences, and reports in one system.",
@@ -655,6 +663,7 @@ export const projects: Project[] = [
     problem:
       "Everything had equal visual weight. Every stop looked the same. Every route line had the same treatment. The map didn't react when you selected something in the panel.\n\nTwo things needed fixing: the side panel had no progressive disclosure, and the map was static with no visual connection to user actions.",
     problemImage: "/ontra-problem.webp",
+    problemImageAlt: "Illustration of a central hub loosely connected to a location pin, a chat bubble, and a list.",
     goals: [
       "Progressive disclosure: a journey timeline riders can read at any depth, from summary to turn-by-turn.",
       "Map-panel sync: selecting a route in the panel should immediately reflect on the map.",
@@ -899,6 +908,25 @@ export const projects: Project[] = [
       "Onboarding was the whole product. Vague prompts like \"move closer\" made people quit before shopping began, so I broke entry into three guided steps that show what to do and why. Everything downstream only worked because that first step did.",
     outcome:
       "End-to-end UX case study covering research, competitive analysis, and a high-fidelity prototype. Full process available on Behance.",
+  },
+  {
+    kind: "client",
+    id: "tempo",
+    name: "TEMPO",
+    tag: "YC S23 · Product Designer · 2024–Present",
+    year: "2024–Present",
+    description: "Product designer on Tempo's agent side. Sole designer for 5+ product companies, taking their products from zero to launch.",
+    bg: "linear-gradient(155deg, #0f1a2e 0%, #090f1a 55%, #040609 100%)",
+    accent: "#4a7abf",
+    heroImage: "/intro 4.webp",
+    externalUrl: "https://www.tempo.new/",
+    client: "Tempo",
+    role: "Product Designer",
+    scope: ["Product Design", "AI Tools", "Design Systems"],
+    problem: "Designing AI-native tooling at Tempo (YC S23), and helping companies building on its agent platform ship real products.",
+    approach: "Worked on the agent side of Tempo as the sole designer for 5+ product companies, taking each from zero to launch.",
+    outcome: "Products live. Details available on request.",
+    gallery: [],
   },
 ];
 

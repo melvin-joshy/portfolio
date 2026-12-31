@@ -302,7 +302,7 @@ export default function Intro({ onRevealStart, onComplete }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-[500] overflow-hidden"
+      className="mj-intro fixed inset-0 z-[500] overflow-hidden"
       style={{
         ["--hw" as string]: HOLE_W,
         ["--hh" as string]: HOLE_H,

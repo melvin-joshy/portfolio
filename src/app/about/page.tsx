@@ -69,7 +69,7 @@ export default function AboutPage() {
   });
 
   return (
-    <div className="about-page" style={{ background: CREAM, fontFamily: "var(--font-inter)" }}>
+    <main className="about-page" style={{ background: CREAM, fontFamily: "var(--font-inter)" }}>
       <style>{`
         @media (max-width: 1023px) {
           /* Shorter hero so the dark section peeks below the fold (signals scroll)
@@ -564,6 +564,6 @@ export default function AboutPage() {
       </motion.div>
 
       <ContactCard open={contactOpen} onClose={() => setContactOpen(false)} />
-    </div>
+    </main>
   );
 }

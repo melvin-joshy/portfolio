@@ -44,7 +44,7 @@ export function ClientStoryBody({ project }: { project: ClientProject & { story:
 
   return (
     <LightboxProvider>
-      <div className="px-6 pb-32 pt-12 md:px-10">
+      <article className="px-6 pb-32 pt-12 md:px-10">
         <ChapterTOC title={project.client} items={tocItems} serifTitle={false} />
 
         <header id="cover" className={`${COLUMN} scroll-mt-24`}>
@@ -100,7 +100,7 @@ export function ClientStoryBody({ project }: { project: ClientProject & { story:
         {story.sections.map((s) => (
           <StorySectionBlock key={s.id} section={s} dir={story.assetDir} fonts={f} />
         ))}
-      </div>
+      </article>
     </LightboxProvider>
   );
 }

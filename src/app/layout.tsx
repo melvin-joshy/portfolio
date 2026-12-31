@@ -4,6 +4,7 @@ import "./globals.css";
 import RouteTransition from "@/components/RouteTransition";
 import CustomCursor from "@/components/CustomCursor";
 import MelvinAI from "@/components/MelvinAI";
+import { SITE_URL } from "@/lib/site";
 
 // Self-hosted via next/font — no render-blocking @import, no extra round-trips,
 // no layout shift. Variables match the names used across globals.css/components.
@@ -26,7 +27,7 @@ const fontVars = `${bebas.variable} ${caveat.variable} ${pixelify.variable} ${sp
 export const metadata: Metadata = {
   // Resolves relative OG/icon/canonical URLs to absolute — without this,
   // social cards and the opengraph-image resolve against localhost in prod.
-  metadataBase: new URL("https://melvinjoshy.com"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Melvin Joshy · Product Designer",
     template: "%s · Melvin Joshy",
@@ -37,7 +38,7 @@ export const metadata: Metadata = {
     title: "Melvin Joshy · Product Designer",
     description:
       "Founding-level product designer. 5+ shipped AI-native products, solo.",
-    url: "https://melvinjoshy.com",
+    url: SITE_URL,
     siteName: "Melvin Joshy",
     type: "website",
     locale: "en_US",
@@ -50,6 +51,13 @@ export const metadata: Metadata = {
   },
 };
 
+/* Scroll reveals are server-rendered at opacity 0 and the homepage intro covers the
+   page until it plays. Without JavaScript neither ever finishes, so show everything. */
+const NO_JS_CSS = `
+.mj-intro{display:none!important}
+.mj-shell [style*="opacity:0;"],.mj-shell [style$="opacity:0"]{opacity:1!important;transform:none!important}
+`;
+
 export default function RootLayout({
   children,
 }: {
@@ -58,6 +66,9 @@ export default function RootLayout({
   return (
     <html lang="en" className={fontVars}>
       <body className="antialiased">
+        <noscript>
+          <style dangerouslySetInnerHTML={{ __html: NO_JS_CSS }} />
+        </noscript>
         <CustomCursor />
         {/* Site shell — shifts left when the Melvin AI panel is docked (see .mj-shell). */}
         <div id="mj-shell" className="mj-shell">
