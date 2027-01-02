@@ -20,13 +20,13 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 
 /* ───────────────── Problem image — inline, zoomable ───────────────── */
 
-function ProblemImage({ src }: { src: string }) {
+function ProblemImage({ src, alt }: { src: string; alt?: string }) {
   const lb = useLightbox();
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={encodeURI(src)}
-      alt=""
+      alt={alt ?? ""}
       onClick={() => lb?.open({ src })}
       data-cursor="ZOOM"
       data-cursor-variant="zoom"
@@ -168,7 +168,7 @@ export function ClientBody({ project }: { project: ClientProject }) {
       </SectionColumn>
 
       {/* 06b · Problem image — inline, full-bleed, zoomable */}
-      {project.problemImage && <ProblemImage src={project.problemImage} />}
+      {project.problemImage && <ProblemImage src={project.problemImage} alt={project.problemImageAlt} />}
 
       {/* 07 · Approach */}
       <SectionColumn id="approach">
@@ -467,7 +467,7 @@ function AnnotatedImage({ media }: { media: Media }) {
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={encodeURI(media.src)}
-          alt={media.caption ?? ""}
+          alt={media.alt ?? media.caption ?? media.label ?? ""}
           onClick={() => lb?.open({ src: media.src, caption: media.caption })}
           data-cursor="ZOOM"
           data-cursor-variant="zoom"

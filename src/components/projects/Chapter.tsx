@@ -88,7 +88,7 @@ function DualPhoneTray({ items }: { items: Media[] }) {
               <StageVideo src={m.src} onClick={() => lb?.open(m)} style={dims} />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={encodeURI(m.src)} alt={m.caption ?? ""} onClick={() => lb?.open(m)} loading="lazy" decoding="async" data-cursor="ZOOM" data-cursor-variant="zoom" style={dims} />
+              <img src={encodeURI(m.src)} alt={m.alt ?? m.caption ?? m.label ?? ""} onClick={() => lb?.open(m)} loading="lazy" decoding="async" data-cursor="ZOOM" data-cursor-variant="zoom" style={dims} />
             )}
             {m.caption && (
               <p className="mt-1 text-[10px] sm:text-[12px] text-black/55 text-center" style={{ fontFamily: FONTS.mono }}>
@@ -116,7 +116,7 @@ function ImageTile({ media }: { media: Media }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={encodeURI(media.src)}
-          alt={media.caption ?? ""}
+          alt={media.alt ?? media.caption ?? media.label ?? ""}
           onClick={() => lb?.open(media)}
           loading="lazy"
           decoding="async"
@@ -149,7 +149,7 @@ function ImageTile({ media }: { media: Media }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={encodeURI(media.src)}
-          alt={media.caption ?? ""}
+          alt={media.alt ?? media.caption ?? media.label ?? ""}
           onClick={() => lb?.open(media)}
           loading="lazy"
           decoding="async"

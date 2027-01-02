@@ -1,50 +1,37 @@
-"use client";
+import type { Metadata } from "next";
+import Link from "next/link";
+import HomeStage from "@/components/HomeStage";
+import { projects } from "@/data/projects";
+import { SITE_URL } from "@/lib/site";
 
-import { useState, useCallback, useEffect } from "react";
-import Intro from "@/components/Intro";
-import MainStage from "@/components/MainStage";
+export const metadata: Metadata = {
+  alternates: { canonical: SITE_URL },
+};
 
 export default function Home() {
-  // IMPORTANT: initial state must match the server-prerendered HTML (intro present),
-  // otherwise reading sessionStorage here causes a hydration mismatch that, on refresh,
-  // leaves the page stuck on the black prerendered shell. We read sessionStorage in an
-  // effect instead and skip the intro after mount if it already played this session.
-  const [introDone, setIntroDone] = useState(false);
-  // `visible` drives the hero's ENTRANCE motion (side columns, stack fan-out).
-  // The hero's background/centre render regardless, so the intro aperture reveals a
-  // real hero; the entrance only fires once the intro finishes opening it.
-  const [heroLive, setHeroLive] = useState(false);
-
-  // Skip the intro on refreshes within the same tab session. Runs post-hydration, so
-  // server and first client render agree — no mismatch, no blank screen.
-  useEffect(() => {
-    if (sessionStorage.getItem("intro_played") === "1") {
-      setIntroDone(true);
-      setHeroLive(true);
-    }
-  }, []);
-
-  // Tell the Melvin AI launcher (mounted up in layout.tsx) whether the intro is
-  // currently on screen, so it can stay hidden until the intro finishes.
-  useEffect(() => {
-    const active = !introDone;
-    (window as Window & { __mjIntroActive?: boolean }).__mjIntroActive = active;
-    window.dispatchEvent(new CustomEvent("mj:intro", { detail: { active } }));
-  }, [introDone]);
-
-  const handleRevealStart = useCallback(() => setHeroLive(true), []);
-  const handleIntroDone = useCallback(() => {
-    sessionStorage.setItem("intro_played", "1");
-    setIntroDone(true);
-    setHeroLive(true);
-  }, []);
-
   return (
-    <>
-      <MainStage visible={heroLive} />
-      {!introDone && (
-        <Intro onRevealStart={handleRevealStart} onComplete={handleIntroDone} />
-      )}
-    </>
+    <main>
+      {/* The stage shows one project at a time and opens it from a button, so the
+          HTML would otherwise hold no links to the case studies. Screen readers and
+          crawlers get the full list here; keyboard users already have the stage. */}
+      <nav aria-label="All pages" className="sr-only">
+        <ul>
+          {projects.map((p) => (
+            <li key={p.id}>
+              {p.externalUrl ? (
+                <a href={p.externalUrl} tabIndex={-1}>{p.name}</a>
+              ) : (
+                <Link href={`/projects/${p.id}`} prefetch={false} tabIndex={-1}>{p.name}</Link>
+              )}
+              : {p.description}
+            </li>
+          ))}
+          <li>
+            <Link href="/about" prefetch={false} tabIndex={-1}>About Melvin Joshy</Link>
+          </li>
+        </ul>
+      </nav>
+      <HomeStage />
+    </main>
   );
 }

@@ -324,7 +324,7 @@ function GalleryFullBleed({ media }: { media: Media }) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={encodeURI(media.src)}
-        alt={caption ?? ""}
+        alt={media.alt ?? caption ?? ""}
         className="w-full block rounded-sm"
         style={{
           aspectRatio: media.aspect === "tall" ? "3/4" : media.aspect === "square" ? "1/1" : "16/9",

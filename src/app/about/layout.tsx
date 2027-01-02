@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
+import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About",
   description:
     "From B.Arch to product design: Melvin Joshy on building digital experiences with intention. Two years in, 5+ products shipped.",
-  alternates: { canonical: "https://melvinjoshy.com/about" },
+  alternates: { canonical: `${SITE_URL}/about` },
   openGraph: {
     title: "About · Melvin Joshy",
     description:
       "From B.Arch to product design: building digital experiences with intention.",
-    url: "https://melvinjoshy.com/about",
+    url: `${SITE_URL}/about`,
     type: "profile",
+    images: [SHARE_IMAGE],
   },
 };
 
