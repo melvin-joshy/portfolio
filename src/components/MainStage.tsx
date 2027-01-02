@@ -29,8 +29,7 @@ const CertificateCard = dynamic(() => import("@/components/CertificateCard"), { 
 
 /* ─────────────── Data ─────────────── */
 
-// MainStage shows only the curated carousel (first 8). Detail pages cover all.
-const projects = allProjects.slice(0, 8);
+const projects = allProjects;
 
 const N = projects.length;
 const SLIDE_EASE = [0.16, 1, 0.3, 1] as const;
