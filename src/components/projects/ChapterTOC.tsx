@@ -43,17 +43,21 @@ export function ChapterTOC({
 
   const handleClick = (e: React.MouseEvent, id: string) => {
     e.preventDefault();
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById(id)?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
   };
 
   return (
+    // Only the dashes open the card. The closed card still takes up its space, so
+    // the wrapper ignores the pointer.
     <div
-      aria-label="Table of contents"
-      className="group fixed right-5 top-1/2 z-40 hidden -translate-y-1/2 items-center gap-3 md:flex"
+      className="group pointer-events-none fixed right-5 top-1/2 z-40 hidden -translate-y-1/2 items-center gap-3 md:flex"
     >
-      {/* Expanded card — fades + slides in on hover */}
+      {/* Expanded card — fades + slides in on hover or keyboard focus.
+          Its ::after covers the gap to the dashes, so it stays open on the way over. */}
       <nav
-        className="pointer-events-none translate-x-2 rounded-[10px] p-4 opacity-0 transition-all duration-200 ease-out group-hover:pointer-events-auto group-hover:translate-x-0 group-hover:opacity-100"
+        aria-label="Table of contents"
+        className="pointer-events-none relative translate-x-2 rounded-[10px] p-4 opacity-0 transition-all duration-200 ease-out group-has-[:focus-visible]:pointer-events-auto group-has-[:focus-visible]:translate-x-0 group-has-[:focus-visible]:opacity-100 group-hover:pointer-events-auto group-hover:translate-x-0 group-hover:opacity-100 after:absolute after:inset-y-0 after:left-full after:w-3 after:content-['']"
         style={{
           width: 240,
           background: "rgba(14,14,14,0.92)",
@@ -95,8 +99,9 @@ export function ChapterTOC({
         </ul>
       </nav>
 
-      {/* Dash markers — always visible. Each row matches the card item below. */}
-      <ul className="flex flex-col items-end gap-[14px] pr-1">
+      {/* Dash markers — always visible. Each row matches a card item, so they are
+          pointer-only: keyboard and screen readers use the card's links. */}
+      <ul aria-hidden className="pointer-events-auto flex flex-col items-end gap-[14px] pr-1">
         {items.map((item) => {
           const isActive = activeId === item.id;
           return (
@@ -104,8 +109,8 @@ export function ChapterTOC({
               <a
                 href={`#${item.id}`}
                 onClick={(e) => handleClick(e, item.id)}
-                aria-label={item.label}
-                className="block transition-all duration-200"
+                tabIndex={-1}
+                className="relative block transition-all duration-200 before:absolute before:-inset-x-2 before:-inset-y-[7px] before:content-['']"
                 style={{
                   width: isActive ? 18 : 12,
                   height: 2,

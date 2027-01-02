@@ -552,6 +552,63 @@ export const projects: Project[] = [
     },
   },
   {
+    // The page itself is components/projects/DirtviewBody.tsx. The text fields
+    // here feed the homepage, metadata and the chatbot.
+    kind: "client",
+    id: "dirtview",
+    name: "DIRTVIEW",
+    tag: "AI Agents for Construction",
+    year: "2026",
+    description: "Designing AI agents for construction teams.",
+    bg: "linear-gradient(155deg, #3a2a1c 0%, #1f1710 55%, #0b0806 100%)",
+    accent: "#85582f",
+    cover: "/dirtview/dirtview-card-poster.webp",
+    heroImage: "/dirtview/dirtview-card-poster.webp",
+    heroVideo: "/dirtview/dirtview-card-loop.mp4",
+    client: "Dirtview",
+    role: "Product Design",
+    scope: ["AI agents", "Interaction design", "Mobile UX"],
+    industry: "Construction project management",
+    overview:
+      "Dirtview is a construction project management platform. As a Product Designer at Tempo Labs, Melvin designed its four AI agents: Scout, Voice-to-RFI, Estimator and Submittal Champion. He also proposed its shared design system and designed a new direction for the marketing website.",
+    problem:
+      "Making AI useful inside existing project workflows: helping construction teams work with documents and prepare records, while keeping the context they need to review them.",
+    approach:
+      "Designing how people work with AI-generated information, not just how they receive it: making it easier to check sources, correct information and review work before taking action.",
+    // Not shown on the page. These give the chatbot the decision behind each agent.
+    solutionBlocks: [
+      {
+        title: "Scout, project context",
+        body: "Scout is the main conversational agent. Melvin explored a chat-first approach: people ask across all their projects without picking one first, and confirm a project only before creating or updating a record.",
+      },
+      {
+        title: "Scout, sources",
+        body: "Drawings and specs change and can disagree. He designed how people inspect cited sources and spot conflicts, and how they review a prepared draft before approving it. Citations themselves were a product requirement.",
+      },
+      {
+        title: "Voice-to-RFI",
+        body: "A full-screen mobile flow. Workers describe an issue aloud in one go, answer follow-ups if needed, and review the RFI (request for information). Each field shows its source. Built and live in the Dirtview mobile app.",
+      },
+      {
+        title: "Estimator",
+        body: "Reviewing a subcontractor meant moving between an overview and detailed requirements. He proposed one workspace for both, with unresolved qualifications at the top so the next action stays visible.",
+      },
+      {
+        title: "Submittal Champion",
+        body: "It prepares a register from project specifications. An earlier design gave source management too much space, so he simplified it to source chips in the item drawer, keeping the register visible.",
+      },
+      {
+        title: "Design system",
+        body: "Melvin noticed the product lacked a consistent design system and proposed building one alongside the agents. The client agreed. Selected improvements were adopted in the existing Flutter app.",
+      },
+    ],
+    outcome:
+      "The work has shipped and is rolling out to Dirtview's design partners, with encouraging early feedback. Developers on the team: Anas and Adnan.",
+    reflection:
+      "With more time he would have tested with construction teams before implementation, to see where users hesitate, which AI details they correct, and when they prefer doing things manually.",
+    gallery: [],
+  },
+  {
     kind: "client",
     id: "marys-land-farm",
     name: "MARY'S LAND FARM",
@@ -906,18 +963,21 @@ export function getProject(id: string): Project | undefined {
   return projects.find((p) => p.id === id);
 }
 
-export function getNextProject(id: string): Project | undefined {
-  const i = projects.findIndex((p) => p.id === id);
-  if (i === -1) return undefined;
-  return projects[(i + 1) % projects.length];
-}
+/* What each case study leads on to, and how that name reads in a sentence. One
+   loop through every project, so no two pages only point at each other. */
+const NEXT_PROJECT: Record<string, { id: string; title: string }> = {
+  dirtview: { id: "crewslink", title: "CrewsLink" },
+  crewslink: { id: "marys-land-farm", title: "Mary's Land Farm" },
+  "marys-land-farm": { id: "ontra", title: "Ontra" },
+  ontra: { id: "frame-studio", title: "Frame Studio" },
+  "frame-studio": { id: "aura", title: "Aura" },
+  aura: { id: "deco-ar", title: "Deco AR" },
+  "deco-ar": { id: "clarity", title: "Clarity" },
+  clarity: { id: "dirtview", title: "Dirtview" },
+};
 
-export function getNextProjects(id: string, count = 2): Project[] {
-  const i = projects.findIndex((p) => p.id === id);
-  if (i === -1) return [];
-  const out: Project[] = [];
-  for (let k = 1; k <= count; k++) {
-    out.push(projects[(i + k) % projects.length]);
-  }
-  return out;
+export function getNextProject(id: string) {
+  const next = NEXT_PROJECT[id];
+  const project = next && getProject(next.id);
+  return project && { href: `/projects/${project.id}`, title: next.title, image: project.heroImage };
 }

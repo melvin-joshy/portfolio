@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import type { CarouselSlide, ClientProject, Story, StoryImpact, StorySection, StorySlot } from "@/data/projects";
 import { ChapterTOC, type TOCItem } from "./ChapterTOC";
 import { LightboxProvider, useLightbox, STAGE_BG } from "./Lightbox";
+import { LoopVideo } from "./LoopVideo";
 
 /* ───────────────── ClientStoryBody ─────────────────
  * Story-style client case study driven by `project.story`.
@@ -39,7 +40,6 @@ export function ClientStoryBody({ project }: { project: ClientProject & { story:
     { label: "Company", value: project.client },
     { label: "Role", value: project.role },
     { label: "Scope", value: project.scope.join(" · ") },
-    { label: "Year", value: project.year },
   ];
 
   return (
@@ -77,11 +77,11 @@ export function ClientStoryBody({ project }: { project: ClientProject & { story:
         <SlotFrame slot={story.cover.slot} dir={story.assetDir} fonts={f} eager className={`mt-12 ${COLUMN}`} />
 
         <dl
-          className={`${COLUMN} mt-16 grid grid-cols-2 gap-x-14 gap-y-9 border-y py-8 md:grid-cols-4`}
+          className={`${COLUMN} mt-16 grid grid-cols-2 gap-x-14 gap-y-9 border-y py-8 md:grid-cols-3`}
           style={{ borderColor: "rgba(255,255,255,0.08)" }}
         >
           {meta.map((m) => (
-            <div key={m.label}>
+            <div key={m.label} className="last:col-span-2 md:last:col-span-1">
               <dt
                 className="text-[10px] tracking-[0.24em] uppercase text-white/40"
                 style={{ fontFamily: f.mono, fontWeight: 500 }}
@@ -527,7 +527,7 @@ function SlotMedia({
       {!slot.ready ? (
         <SlotPlaceholder slot={slot} aspect={aspect} fonts={fonts} />
       ) : slot.kind === "video" ? (
-        <StoryVideo src={src} poster={poster} alt={slot.alt} aspect={aspect} eager={eager} />
+        <LoopVideo src={src} poster={poster} alt={slot.alt} aspectRatio={aspect} eager={eager} />
       ) : slot.kind === "embed" ? (
         <iframe
           src={encodeURI(src)}
@@ -616,80 +616,6 @@ function SlotPlaceholder({ slot, aspect, fonts }: { slot: StorySlot; aspect: str
         </>
       )}
     </div>
-  );
-}
-
-/* Muted autoplay loop. Lazy unless `eager` (cover). With reduced motion the
-   poster is shown instead; without a poster the video waits for a click. */
-function StoryVideo({
-  src,
-  poster,
-  alt,
-  aspect,
-  eager,
-}: {
-  src: string;
-  poster?: string;
-  alt: string;
-  aspect: string;
-  eager: boolean;
-}) {
-  const ref = useRef<HTMLVideoElement>(null);
-  const [inView, setInView] = useState(eager);
-  const [reduceMotion, setReduceMotion] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduceMotion(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setReduceMotion(e.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-
-  useEffect(() => {
-    if (eager) return;
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setInView(true);
-          io.disconnect();
-        }
-      },
-      { rootMargin: "300px" }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [eager]);
-
-  if (reduceMotion && poster) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={encodeURI(poster)}
-        alt={alt}
-        className="block w-full rounded-sm"
-        style={{ aspectRatio: aspect, objectFit: "cover" }}
-      />
-    );
-  }
-
-  return (
-    <video
-      ref={ref}
-      src={inView ? encodeURI(src) : undefined}
-      poster={poster ? encodeURI(poster) : undefined}
-      autoPlay={!reduceMotion}
-      controls={reduceMotion}
-      loop
-      muted
-      playsInline
-      preload={eager ? "auto" : "none"}
-      aria-label={alt}
-      className="block w-full rounded-sm"
-      style={{ aspectRatio: aspect, objectFit: "cover" }}
-    />
   );
 }
 

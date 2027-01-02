@@ -1,70 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import type { Chapter as ChapterT, Media } from "@/data/projects";
 import { WireBox, WireNote } from "./Wireframe";
 import { STAGE_BG, useLightbox } from "./Lightbox";
+import { StageVideo, VideoStage } from "./LoopVideo";
 import { BODY_P, FONTS, H2_CLASS, H2_STYLE } from "./projectStyle";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-
-/* Lazy autoplay video — no download until it scrolls near the viewport.
-   Keeps these (some are large MP4s) off the initial page load. */
-function LazyVideo({
-  src,
-  poster,
-  className,
-  style,
-  onClick,
-}: {
-  src: string;
-  poster?: string;
-  className?: string;
-  style?: React.CSSProperties;
-  onClick?: () => void;
-}) {
-  const ref = useRef<HTMLVideoElement>(null);
-  const [inView, setInView] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setInView(true);
-          io.disconnect();
-        }
-      },
-      { rootMargin: "300px" }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (inView) ref.current?.play().catch(() => {});
-  }, [inView]);
-
-  return (
-    <video
-      ref={ref}
-      src={inView ? encodeURI(src) : undefined}
-      poster={poster ? encodeURI(poster) : undefined}
-      autoPlay
-      loop
-      muted
-      playsInline
-      preload="none"
-      onClick={onClick}
-      data-cursor="ZOOM"
-      data-cursor-variant="zoom"
-      className={className}
-      style={style}
-    />
-  );
-}
 
 export function Chapter({ chapter, index, id }: { chapter: ChapterT; index: number; id?: string }) {
   const images = chapter.media?.filter(m => m.type !== "video") ?? [];
@@ -128,9 +71,12 @@ function isDualPhone(items: Media[]) {
 /* ── Dual-phone tray — shared light bg, image or video per slot ── */
 function DualPhoneTray({ items }: { items: Media[] }) {
   const lb = useLightbox();
+  const hasVideo = items.some((m) => m.type === "video");
+  const Stage = hasVideo ? VideoStage : "div";
   return (
-    <div
-      className="mt-10 w-full rounded-sm flex items-center justify-center gap-3 px-3 py-5 sm:gap-8 sm:px-10 sm:py-6"
+    <Stage
+      // Extra room on phones so the video controls clear the screens.
+      className={`mt-10 w-full rounded-sm flex items-center justify-center gap-3 px-3 pb-5 sm:gap-8 sm:px-10 sm:py-6 ${hasVideo ? "pt-12" : "pt-5"}`}
       style={{ background: STAGE_BG }}
     >
       {items.map((m, i) => {
@@ -139,7 +85,7 @@ function DualPhoneTray({ items }: { items: Media[] }) {
         return (
           <div key={i} className="flex min-w-0 flex-col items-center gap-3">
             {m.type === "video" ? (
-              <LazyVideo src={m.src} onClick={() => lb?.open(m)} style={dims} />
+              <StageVideo src={m.src} onClick={() => lb?.open(m)} style={dims} />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={encodeURI(m.src)} alt={m.caption ?? ""} onClick={() => lb?.open(m)} loading="lazy" decoding="async" data-cursor="ZOOM" data-cursor-variant="zoom" style={dims} />
@@ -152,7 +98,7 @@ function DualPhoneTray({ items }: { items: Media[] }) {
           </div>
         );
       })}
-    </div>
+    </Stage>
   );
 }
 
@@ -230,7 +176,7 @@ function PhoneVideoTile({ media }: { media: Media }) {
   return (
     <figure className="mt-10">
       {/* Scene background */}
-      <div style={{
+      <VideoStage style={{
         width: "100%",
         borderRadius: 12,
         background: media.videoBg
@@ -275,7 +221,7 @@ function PhoneVideoTile({ media }: { media: Media }) {
               aspectRatio: "9 / 19.5",
             }}>
               {/* Video content */}
-              <LazyVideo
+              <StageVideo
                 src={media.src}
                 poster={media.poster}
                 style={{
@@ -314,7 +260,7 @@ function PhoneVideoTile({ media }: { media: Media }) {
             pointerEvents: "none",
           }} />
         </div>
-      </div>
+      </VideoStage>
 
       {media.caption && (
         <figcaption
@@ -337,7 +283,7 @@ function VideoTile({ media }: { media: Media }) {
   return (
     <figure className="mt-10">
       {/* Full-width background strip */}
-      <div
+      <VideoStage
         className="w-full rounded-sm flex items-center justify-center py-10"
         style={{ background: STAGE_BG }}
       >
@@ -345,7 +291,7 @@ function VideoTile({ media }: { media: Media }) {
         <div
           style={isTall ? { width: "100%", maxWidth: 320 } : { width: "100%", aspectRatio: ratio }}
         >
-          <LazyVideo
+          <StageVideo
             src={media.src}
             poster={media.poster}
             onClick={() => lb?.open(media)}
@@ -353,7 +299,7 @@ function VideoTile({ media }: { media: Media }) {
             style={{ aspectRatio: ratio, objectFit: fit }}
           />
         </div>
-      </div>
+      </VideoStage>
       {media.caption && (
         <figcaption
           className="mt-3.5 text-[12px] text-white/50"
