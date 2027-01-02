@@ -33,6 +33,15 @@ body {
 }
 
 
+/* No single words stranded on a last line. :where() keeps this at zero
+   specificity, so any text-wrap utility still wins. */
+:where(p, li, blockquote) {
+  text-wrap: pretty;
+}
+:where(h1, h2, h3, dd, figcaption) {
+  text-wrap: balance;
+}
+
 ::selection {
   background: var(--color-accent);
   color: var(--color-ink);

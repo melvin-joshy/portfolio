@@ -39,7 +39,7 @@ export function ProjectChrome({ children }: { children: React.ReactNode }) {
           <Clock />
         </div>
         <div className="flex justify-start md:justify-center">
-          <Link href="/">
+          <Link href="/" aria-label="Melvin Joshy, home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <motion.img
               src="/logo%20mj.svg"
@@ -90,12 +90,12 @@ export function ProjectChrome({ children }: { children: React.ReactNode }) {
         style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }}
       >
         <p className="text-[8px] tracking-[0.2em] uppercase text-white/55">© 2026 Melvin Joshy</p>
-        <p className="text-[8px] tracking-[0.2em] uppercase text-white/40">
+        <p className="text-[8px] tracking-[0.2em] uppercase text-white/55">
           <CraftedLine />
         </p>
         <a
           href="mailto:melvinjoshy5@gmail.com"
-          className="text-[8px] tracking-[0.2em] uppercase text-white/55 transition-colors duration-300 hover:text-white"
+          className="-my-1 inline-block py-1.5 text-[8px] tracking-[0.2em] uppercase text-white/55 transition-colors duration-300 hover:text-white"
         >
           melvinjoshy5@gmail.com
         </a>

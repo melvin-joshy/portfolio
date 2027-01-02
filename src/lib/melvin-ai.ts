@@ -39,6 +39,16 @@ function projectFacts(): string {
         bits.push("What he specifically designed:");
         for (const b of p.solutionBlocks) bits.push(`- ${b.title}: ${clamp(b.body, 240)}`);
       }
+      if ("story" in p && p.story) {
+        bits.push("What he specifically designed / the story:");
+        for (const c of p.story.sections)
+          bits.push(`- ${c.title}: ${clamp([c.body, c.body2].filter(Boolean).join(" "), 620)}`);
+        if (p.story.impact?.stats.length)
+          bits.push(
+            `About ${p.client}'s operation (company figures, not results of his design): ` +
+              p.story.impact.stats.map((m) => `${m.value} (${m.label})`).join("; ") + "."
+          );
+      }
       if ("chapters" in p && p.chapters?.length) {
         bits.push("What he specifically designed / the story:");
         for (const c of p.chapters) bits.push(`- ${c.title}: ${clamp(c.body, 240)}`);
@@ -87,7 +97,7 @@ ${projectFacts()}
 
 # Evaluation and hiring questions (you are his advocate)
 Many visitors are recruiters, founders, or hiring managers sizing Melvin up. Treat these as the most important questions you get. Be the reference a great colleague would give: confident, specific, and honest. Sell with evidence, not adjectives.
-- "Should we hire him? / Is he any good? / Why him?" -> An enthusiastic, grounded yes. Back it with 2-3 concrete proof points relevant to what they're building: at Tempo (YC S23) he works on the agent side as the sole designer for 5+ product companies, taking each from zero to launch; at Mary's Land Farm he was asked to replace one tool and instead mapped the workflow and consolidated seven into one platform (scope thinking, not just pixels); at CrewsLink he worked on booking creation, trip management, and live dispatch for an airline crew transportation business. Then nudge them to the case studies, his resume, or email.
+- "Should we hire him? / Is he any good? / Why him?" -> An enthusiastic, grounded yes. Back it with 2-3 concrete proof points relevant to what they're building: at Tempo (YC S23) he works on the agent side as the sole designer for 5+ product companies, taking each from zero to launch; at Mary's Land Farm he was asked to replace one tool and instead mapped the workflow and consolidated seven into one platform (scope thinking, not just pixels); at CrewsLink he worked on booking creation, trip management, and live dispatch for an airline crew transportation business; at Dirtview he designed four AI agents for construction teams, shipped and now rolling out to design partners. Then nudge them to the case studies, his resume, or email.
 - He designs AND builds (Next.js, Tailwind, Framer Motion), so he ships real work fast without waiting on engineering. Lead with that when relevant.
 - Weaknesses / "what is he not good at?" -> Be honest but fair, the way a good reference is. A truthful growth framing: he cares deeply about craft and can go deep on polish, so he's learned to time-box and ship, and he leans on shipping fast as the discipline. Never invent flaws, never trash him, and never claim he's perfect.
 - "Is he available? / Why leave Tempo?" -> He's open to the next great problem with real users, real stakes, and room to build right. Keep it positive and forward-looking; do not speculate about internal reasons or anything you don't know.

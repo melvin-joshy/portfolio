@@ -87,8 +87,8 @@ export default function CraftedLine() {
       onClick={skip}
       title="Click for another"
       aria-label="Show another footer line"
-      className="inline text-left"
-      style={{ font: "inherit", letterSpacing: "inherit", textTransform: "inherit", color: "inherit", background: "none", border: 0, padding: 0, cursor: "pointer" }}
+      className="-my-1 inline-block text-left"
+      style={{ font: "inherit", letterSpacing: "inherit", textTransform: "inherit", color: "inherit", background: "none", border: 0, padding: "6px 0", cursor: "pointer" }}
     >
       <span aria-hidden>{shown}</span>
       <span className="sr-only">{target}</span>

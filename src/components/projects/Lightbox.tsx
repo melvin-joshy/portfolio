@@ -1,9 +1,11 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
-type LightboxItem = { src: string; type?: "video"; caption?: string; stage?: boolean };
+/* `caption` is shown under the image; `alt` is for screen readers only.
+   `panOnPhone` opens the image larger than a phone screen, to scroll around. */
+type LightboxItem = { src: string; type?: "video"; caption?: string; alt?: string; stage?: boolean; panOnPhone?: boolean };
 
 type LightboxCtx = {
   open: (item: LightboxItem) => void;
@@ -24,14 +26,29 @@ export function useLightbox() {
 
 export function LightboxProvider({ children }: { children: React.ReactNode }) {
   const [item, setItem] = useState<LightboxItem | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   const open = (next: LightboxItem) => setItem(next);
   const close = () => setItem(null);
 
   useEffect(() => {
     if (!item) return;
+    // Keep keyboard focus in the dialog, then hand it back to what opened it.
+    const opener = document.activeElement as HTMLElement | null;
+    dialogRef.current?.querySelector("button")?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
+      if (e.key !== "Tab") return;
+      const stops = dialogRef.current?.querySelectorAll<HTMLElement>("button, video, [tabindex='0']");
+      if (!stops?.length) return;
+      const last = stops[stops.length - 1];
+      if (e.shiftKey && document.activeElement === stops[0]) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        stops[0].focus();
+      }
     };
     window.addEventListener("keydown", onKey);
     const prevOverflow = document.body.style.overflow;
@@ -39,6 +56,7 @@ export function LightboxProvider({ children }: { children: React.ReactNode }) {
     return () => {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
+      opener?.focus({ preventScroll: true });
     };
   }, [item]);
 
@@ -48,6 +66,10 @@ export function LightboxProvider({ children }: { children: React.ReactNode }) {
       <AnimatePresence>
         {item && (
           <motion.div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Enlarged view"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -96,16 +118,30 @@ export function LightboxProvider({ children }: { children: React.ReactNode }) {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={encodeURI(item.src)}
-                    alt={item.caption ?? ""}
+                    alt={item.alt ?? item.caption ?? ""}
                     className="block rounded-sm shadow-[0_20px_60px_-24px_rgba(10,25,50,0.5)]"
                     style={{ maxHeight: "68vh", maxWidth: "80vw", objectFit: "contain" }}
+                  />
+                </div>
+              ) : item.panOnPhone ? (
+                <div
+                  role="group"
+                  aria-label="Image, scroll to pan"
+                  tabIndex={0}
+                  className="max-h-[82vh] max-w-[90vw] overflow-auto overscroll-contain rounded-md"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={encodeURI(item.src)}
+                    alt={item.alt ?? ""}
+                    className="block object-contain max-md:w-[1100px] max-md:max-w-none md:max-h-[82vh] md:max-w-[90vw]"
                   />
                 </div>
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={encodeURI(item.src)}
-                  alt={item.caption ?? ""}
+                  alt={item.alt ?? item.caption ?? ""}
                   className="block rounded-md"
                   style={{ maxHeight: "82vh", maxWidth: "90vw", objectFit: "contain" }}
                 />
